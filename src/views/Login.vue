@@ -36,6 +36,9 @@
 
 <script setup lang="ts">
 import { reactive, ref } from 'vue';
+import { useAuthStore } from '../stores/auth';
+
+const authStore = useAuthStore();
 
 const emailInput = ref<HTMLInputElement | null>(null);
 const email = ref('');
@@ -69,34 +72,21 @@ const validateForm = () => {
     return true;
 };
 
+
+
+
 const handleSubmit = async () => {
     if (!validateForm()) return;
     
     serverError.value = '';
     
     try {
-        const response = await fetch('http://localhost:3000/api/v1/auth/sign_in', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Accept': 'application/json'
-            },
-            body: JSON.stringify({
-                email: email.value,
-                password: password.value
-            })
+        await authStore.signin({
+            email: email.value,
+            password: password.value
         });
         
-        const data = await response.json();
-        debugger;
-        if (!response.ok) {
-            const errorMessage = data.errors && data.errors.length > 0 
-                ? data.errors[0] 
-                : 'Login failed. Please try again.';
-            throw new Error(errorMessage);
-        }
-        
-        console.log('Login Success:', data);
+        console.log('Login Success');
     } catch (error) {
         console.error('Error:', error);
         serverError.value = error instanceof Error ? error.message : 'Login failed. Please try again.';
